@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>주식회사 라브(라이브오랄스) 면접 예약</title>
+<meta name="robots" content="noindex">
+<style>
+  :root { --main:#1a73e8; --line:#e3e6ea; --sub:#5f6368; --bg:#f6f8fb; --ok:#188038; --bad:#d93025; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif; background:var(--bg); color:#202124; }
+  .wrap { max-width:520px; margin:0 auto; padding:20px 16px 48px; }
+  .head { text-align:center; margin:8px 0 18px; }
+  .head .co { font-size:14px; color:var(--sub); }
+  .head h1 { font-size:22px; margin:6px 0 0; }
+  .card { background:#fff; border:1px solid var(--line); border-radius:14px; padding:18px; margin-bottom:14px; }
+  label { display:block; font-size:14px; color:var(--sub); margin:12px 0 6px; }
+  input { width:100%; font-size:17px; padding:13px 12px; border:1px solid #c9ced6; border-radius:10px; }
+  input:focus { outline:2px solid var(--main); border-color:transparent; }
+  button { font-family:inherit; }
+  .btn { width:100%; font-size:17px; font-weight:600; padding:14px; border:0; border-radius:10px; background:var(--main); color:#fff; margin-top:16px; cursor:pointer; }
+  .btn:disabled { background:#9bbcf0; }
+  .btn.ghost { background:#fff; color:var(--main); border:1px solid var(--main); }
+  .btn.red { background:#fff; color:var(--bad); border:1px solid #f1b8b3; }
+  .msg { font-size:14px; margin-top:12px; line-height:1.5; }
+  .msg.err { color:var(--bad); }
+  .note { font-size:13px; color:var(--sub); line-height:1.6; }
+  .days { display:flex; gap:8px; overflow-x:auto; padding-bottom:6px; -webkit-overflow-scrolling:touch; }
+  .day { flex:0 0 auto; padding:10px 12px; border:1px solid var(--line); border-radius:10px; background:#fff; font-size:14px; text-align:center; cursor:pointer; min-width:84px; }
+  .day b { display:block; font-size:15px; }
+  .day small { color:var(--sub); }
+  .day.on { border-color:var(--main); background:#e8f0fe; color:var(--main); }
+  .times { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:12px; }
+  .time { padding:13px 6px; font-size:15px; border:1px solid var(--line); border-radius:10px; background:#fff; cursor:pointer; }
+  .time.on { background:var(--main); color:#fff; border-color:var(--main); }
+  .sect { font-size:13px; color:var(--sub); margin:14px 0 2px; grid-column:1/-1; }
+  .big { font-size:19px; font-weight:700; margin:6px 0; }
+  .done { text-align:center; }
+  .done .ic { font-size:44px; color:var(--ok); }
+  .hide { display:none; }
+  .spin { text-align:center; color:var(--sub); padding:24px 0; font-size:14px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="head"><div class="co" id="co">&nbsp;</div><h1>면접 일정 예약</h1></div>
+
+  <!-- 1. 본인 확인 -->
+  <div class="card" id="s1">
+    <div class="note">문자로 안내받은 <b>이름</b>과 <b>전화번호</b>를 입력해 주세요. 등록된 면접 대상자만 예약할 수 있습니다.</div>
+    <label for="nm">이름</label>
+    <input id="nm" autocomplete="name" placeholder="홍길동">
+    <label for="ph">전화번호</label>
+    <input id="ph" inputmode="numeric" autocomplete="tel" placeholder="010-0000-0000">
+    <button class="btn" id="b1" onclick="verify()">확인</button>
+    <div class="msg err" id="m1"></div>
+  </div>
+
+  <!-- 2. 현재 예약 -->
+  <div class="card hide" id="s2">
+    <div class="note"><span id="who"></span>님의 면접 일정</div>
+    <div class="big" id="cur"></div>
+    <div class="note" id="place2"></div>
+    <div id="chg">
+      <button class="btn ghost" onclick="loadSlots()">다른 시간으로 변경</button>
+      <button class="btn red" onclick="cancel()">면접 취소</button>
+    </div>
+    <div class="note hide" id="nochg" style="margin-top:12px">면접이 가까워 온라인으로 바꿀 수 없습니다. 변경이 필요하면 담당자에게 연락해 주세요.</div>
+    <div class="msg err" id="m2"></div>
+  </div>
+
+  <!-- 3. 시간 고르기 -->
+  <div class="card hide" id="s3">
+    <div class="note"><span id="who3"></span>님, 가능한 날짜와 시간을 골라 주세요.</div>
+    <div id="slotBox"><div class="spin">가능한 시간을 불러오는 중…</div></div>
+    <button class="btn" id="b3" onclick="book()" disabled>이 시간으로 신청</button>
+    <div class="msg err" id="m3"></div>
+    <div class="note" style="margin-top:10px">가능한 시간이 없으면 아래 <b>문의하기</b>에서 '희망 일정 요청'을 골라 가능한 날짜·시간을 적어 주세요.</div>
+  </div>
+
+  <!-- 4. 완료 -->
+  <div class="card hide done" id="s4">
+    <div class="ic">✓</div>
+    <div class="big" id="doneTitle">면접 신청이 완료되었습니다</div>
+    <div class="big" id="doneWhen" style="color:var(--main)"></div>
+    <div class="note" id="place4"></div>
+    <div class="note" id="contact4"></div>
+    <div class="note hide" id="smsNote" style="margin-top:8px">입력하신 번호로 확인 문자를 보내 드립니다.</div>
+    <div class="note" style="margin-top:10px" id="again">일정을 바꾸려면 이 링크에 다시 들어와 이름과 전화번호를 입력하세요.</div>
+  </div>
+
+  <!-- 문의하기 (본인 확인 뒤 항상 보임) -->
+  <div class="card hide" id="askCard">
+    <div class="big" style="font-size:16px">문의하기</div>
+    <div class="note">희망 일정 요청, 일정 변경·취소, 그 밖에 궁금한 점을 남겨 주세요. 답변은 이 화면에 다시 들어오면 보이고, 문자로도 알려 드립니다.</div>
+    <div id="qaList"></div>
+    <select id="askKind" style="width:100%;font-size:15px;padding:10px;border:1px solid #c9ced6;border-radius:10px;margin-top:10px;font-family:inherit;background:#fff">
+      <option value="희망 일정 요청">희망 일정 요청 (가능한 시간이 없어요)</option>
+      <option value="일정 변경·취소">일정 변경·취소</option>
+      <option value="기타 문의" selected>기타 문의</option>
+    </select>
+    <textarea id="askText" rows="3" style="width:100%;font-size:15px;padding:10px;border:1px solid #c9ced6;border-radius:10px;margin-top:10px;font-family:inherit" placeholder="문의 내용 (희망 일정은 예: 12월 30일 오후 2시 이후 가능)"></textarea>
+    <button class="btn ghost" id="bAsk" onclick="ask()">문의 남기기</button>
+    <div class="msg" id="mAsk"></div>
+  </div>
+
+  <div class="note" style="text-align:center" id="contact"></div>
+</div>
+
+<script>
+/* 구글 로그인 상태와 상관없이 열리도록, 화면은 이 주소에 두고 데이터는 Apps Script(doPost)로 주고받는다 */
+var API = 'https://script.google.com/macros/s/AKfycbz81VJ4WP8VEDNNnXzB-f490DYBN82Bm-hbQp4QjTsq0cEpjBD648MVC6DPY_JQnN_7/exec';
+function mkRun() {
+  var S = null, F = null, o = {
+    withSuccessHandler: function (fn) { S = fn; return o; },
+    withFailureHandler: function (fn) { F = fn; return o; }
+  };
+  ['api_info', 'api_verify', 'api_slots', 'api_book', 'api_ask', 'api_cancel'].forEach(function (n) {
+    o[n] = function () {
+      var args = Array.prototype.slice.call(arguments), s = S, f = F, tries = 0;
+      var go = function () {
+        fetch(API, { method: 'POST', body: JSON.stringify({ fn: n, args: args }), redirect: 'follow' })
+          .then(function (r) { return r.json(); })
+          .then(function (j) { if (j.error) { if (f) f({ message: j.error }); } else if (s) s(j.result); })
+          .catch(function () { if (++tries < 2) return setTimeout(go, 1200); if (f) f({ message: '연결이 원활하지 않습니다. 잠시 뒤 다시 시도해 주세요.' }); });
+      };
+      go();
+    };
+  });
+  return o;
+}
+window.google = { script: {} };
+Object.defineProperty(window.google.script, 'run', { get: mkRun });
+</script>
+<script>
+var TOK = '', INFO = {}, DAYS = [], PICK = null, NAME = '';
+function $(id) { return document.getElementById(id); }
+function show(id) { ['s1','s2','s3','s4'].forEach(function (s) { $(s).classList.toggle('hide', s !== id); }); window.scrollTo(0, 0); }
+function fail(box) { return function (e) { busy(false); $(box).textContent = (e && e.message) || '오류가 났습니다. 잠시 뒤 다시 시도해 주세요.'; if (/확인 시간이 지났/.test(String(e && e.message))) setTimeout(function(){ show('s1'); }, 1500); }; }
+function busy(on) { ['b1','b3'].forEach(function (b) { $(b).disabled = on || (b === 'b3' && !PICK); }); }
+
+google.script.run.withSuccessHandler(function (r) {
+  INFO = r; $('co').textContent = r.company || '';
+  if (r.sms) $('smsNote').classList.remove('hide');
+  if (r.contact) { $('contact').textContent = '문의(인사팀): ' + r.contact; $('contact4').textContent = '문의(인사팀): ' + r.contact; }
+  $('place2').textContent = $('place4').textContent = '장소: ' + r.place;
+}).api_info();
+
+$('ph').addEventListener('keydown', function (e) { if (e.key === 'Enter') verify(); });
+
+function verify() {
+  $('m1').textContent = '';
+  var nm = $('nm').value.trim(), ph = $('ph').value.trim();
+  if (!nm || ph.replace(/\D/g, '').length < 10) { $('m1').textContent = '이름과 전화번호를 모두 입력해 주세요.'; return; }
+  busy(true); $('b1').textContent = '확인 중…';
+  google.script.run.withSuccessHandler(function (r) {
+    busy(false); $('b1').textContent = '확인';
+    if (!r.ok) { $('m1').textContent = r.msg; return; }
+    TOK = r.token; NAME = r.name; $('who').textContent = $('who3').textContent = r.name;
+    drawQa(r.qna || []); $('askCard').classList.remove('hide');
+    if (r.booking) showBooking(r.booking); else loadSlots();
+  }).withFailureHandler(function (e) { $('b1').textContent = '확인'; fail('m1')(e); }).api_verify(nm, ph);
+}
+
+function showBooking(b) {
+  $('cur').textContent = b.when; $('m2').textContent = '';
+  $('chg').classList.toggle('hide', !b.canChange); $('nochg').classList.toggle('hide', b.canChange);
+  show('s2');
+}
+
+function loadSlots() {
+  show('s3'); PICK = null; busy(false); $('m3').textContent = '';
+  $('slotBox').innerHTML = '<div class="spin">가능한 시간을 불러오는 중…</div>';
+  google.script.run.withSuccessHandler(function (r) {
+    DAYS = r.days || [];
+    if (!DAYS.length) { $('slotBox').innerHTML = '<div class="msg">지금은 예약 가능한 시간이 없습니다. 담당자에게 연락해 주세요.</div>'; return; }
+    drawDays(0);
+  }).withFailureHandler(fail('m3')).api_slots(TOK);
+}
+
+function drawDays(sel) {
+  var h = '<div class="days">';
+  DAYS.forEach(function (d, i) {
+    var p = d.label.split(' (');
+    h += '<div class="day' + (i === sel ? ' on' : '') + '" onclick="drawDays(' + i + ')"><b>' + p[0] + '</b><small>' + (p[1] ? '(' + p[1] : '') + ' · ' + d.times.length + '개</small></div>';
+  });
+  h += '</div><div class="times">';
+  var am = false, pm = false;
+  DAYS[sel].times.forEach(function (t) {
+    var hour = Number(t.label.slice(0, 2));
+    if (hour < 12 && !am) { h += '<div class="sect">오전</div>'; am = true; }
+    if (hour >= 12 && !pm) { h += '<div class="sect">오후</div>'; pm = true; }
+    h += '<button class="time' + (PICK && PICK.t === t.t ? ' on' : '') + '" onclick="pick(' + sel + ',' + t.t + ')">' + t.label + '</button>';
+  });
+  $('slotBox').innerHTML = h + '</div>';
+}
+
+function pick(sel, t) {
+  var d = DAYS[sel], tt = d.times.filter(function (x) { return x.t === t; })[0];
+  PICK = { t: t, label: d.label + ' ' + tt.label }; drawDays(sel); busy(false);
+  $('b3').textContent = PICK.label + ' 신청';
+}
+
+function book() {
+  if (!PICK) return;
+  if (!confirm(PICK.label + '\n이 시간으로 면접을 신청할까요?')) return;
+  busy(true); $('b3').textContent = '신청 중…'; $('m3').textContent = '';
+  google.script.run.withSuccessHandler(function (r) {
+    busy(false);
+    if (!r.ok) { $('m3').textContent = r.msg; $('b3').textContent = '이 시간으로 신청'; if (r.refresh) setTimeout(loadSlots, 1200); return; }
+    $('doneTitle').textContent = r.type === '변경' ? '면접 시간이 변경되었습니다' : '면접 신청이 완료되었습니다';
+    $('doneWhen').textContent = r.booking.when; show('s4');
+  }).withFailureHandler(function (e) { $('b3').textContent = '이 시간으로 신청'; fail('m3')(e); }).api_book(TOK, PICK.t);
+}
+
+function drawQa(list) {
+  $('qaList').innerHTML = list.map(function (x) {
+    return '<div style="border-top:1px solid var(--line);margin-top:10px;padding-top:10px;font-size:14px"><div class="note">' + esc(x.at) + ' 문의</div><div style="white-space:pre-wrap">' + esc(x.q) + '</div>' +
+      (x.a ? '<div style="background:#e8f0fe;border-radius:8px;padding:8px 10px;margin-top:6px;white-space:pre-wrap"><b>답변</b> <span class="note">' + esc(x.aAt) + '</span><br>' + esc(x.a) + '</div>' : '<div class="note" style="margin-top:4px">답변 대기 중</div>') + '</div>';
+  }).join('');
+}
+function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+function ask() {
+  var t = $('askText').value.trim(); $('mAsk').textContent = '';
+  if (t.length < 2) { $('mAsk').textContent = '문의 내용을 적어 주세요.'; return; }
+  $('bAsk').disabled = true;
+  google.script.run.withSuccessHandler(function (r) {
+    $('bAsk').disabled = false;
+    if (!r.ok) { $('mAsk').textContent = r.msg; return; }
+    $('askText').value = ''; drawQa(r.qna); $('mAsk').textContent = '문의가 등록되었습니다. 담당자가 확인 후 답변드립니다.';
+  }).withFailureHandler(function (e) { $('bAsk').disabled = false; $('mAsk').textContent = e.message; }).api_ask(TOK, t, $('askKind').value);
+}
+
+function cancel() {
+  if (!confirm('면접 일정을 취소할까요?')) return;
+  google.script.run.withSuccessHandler(function (r) {
+    if (!r.ok) { $('m2').textContent = r.msg; return; }
+    $('doneTitle').textContent = '면접 일정이 취소되었습니다'; $('doneWhen').textContent = ''; $('place4').textContent = ''; $('again').textContent = '다시 신청하려면 이 링크에 다시 들어와 주세요.';
+    $('s4').querySelector('.ic').textContent = '–'; show('s4');
+  }).withFailureHandler(fail('m2')).api_cancel(TOK);
+}
+</script>
+</body>
+</html>
