@@ -189,7 +189,7 @@ function verify() {
     if (!r.ok) { $('m1').textContent = r.msg; return; }
     TOK = r.token; NAME = r.name; $('who').textContent = $('who3').textContent = r.name;
     drawQa(r.qna || []); $('askCard').classList.remove('hide');
-    if (r.booking) showBooking(r.booking); else loadSlots();
+    if (r.booking) showBooking(r.booking); else loadSlots(r.slots);
   }).withFailureHandler(function (e) { $('b1').textContent = '확인'; fail('m1')(e); }).api_verify(nm, ph);
 }
 
@@ -212,8 +212,9 @@ function showBooking(b) {
   show('s2');
 }
 
-function loadSlots() {
+function loadSlots(pre) {
   show('s3'); PICK = null; busy(false); $('m3').textContent = '';
+  if (pre) { DAYS = pre; CAL = null; if (!DAYS.length) { $('slotBox').innerHTML = '<div class="msg">지금은 예약 가능한 시간이 없습니다. 담당자에게 연락해 주세요.</div>'; return; } drawDays(0); return; } // 확인 응답에 시간 목록이 같이 오면 바로 그린다
   $('slotBox').innerHTML = '<div class="spin"><span class="hg">⏳</span>가능한 시간을 불러오는 중…</div>';
   google.script.run.withSuccessHandler(function (r) {
     DAYS = r.days || []; CAL = null;
