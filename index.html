@@ -220,7 +220,13 @@ function drawCal() {
     var cls = 'cd' + (wd === 0 ? ' sun' : wd === 6 ? ' sat' : '') + (i != null ? ' ok' : '') + (i === SEL ? ' on' : '');
     h += '<div class="' + cls + '"' + (i != null ? ' onclick="drawDays(' + i + ')"' : '') + '>' + d + '</div>';
   }
-  h += '</div><div class="calnote">파란 날짜를 누르면 그날 가능한 시간이 아래에 나옵니다.</div></div>';
+  h += '</div><div class="calnote">파란 날짜를 누르면 그날 가능한 시간이 아래에 나옵니다.</div>';
+  var later = months.filter(function (x) { return x > CAL; });
+  if (later.length) { var nm = Number(later[0].slice(5, 7)), nc = months.filter(function (x) { return x === later[0]; }).length;
+    h += '<button onclick="moveCal(1)" style="width:100%;margin-top:10px;padding:12px;font-size:15px;font-weight:700;border:2px solid #1a73e8;background:#e8f0fe;color:#1a56b8;border-radius:10px">📅 ' + nm + '월 날짜도 예약할 수 있어요 (' + nc + '일) · ' + nm + '월 보기 ›</button>'; }
+  var earlier = months.filter(function (x) { return x < CAL; });
+  if (earlier.length) h += '<button onclick="moveCal(-1)" style="width:100%;margin-top:8px;padding:10px;font-size:14px;border:1px solid #c9ced6;background:#fff;border-radius:10px">‹ ' + Number(earlier[earlier.length - 1].slice(5, 7)) + '월 날짜 보기</button>';
+  h += '</div>';
   var day = DAYS[SEL];
   if (ym_(day.date) === CAL) {
     h += '<div class="seltitle">' + esc(day.label) + ' 가능한 시간</div><div class="times">';
