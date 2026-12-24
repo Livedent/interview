@@ -25,11 +25,22 @@
   .msg { font-size:14px; margin-top:12px; line-height:1.5; }
   .msg.err { color:var(--bad); }
   .note { font-size:13px; color:var(--sub); line-height:1.6; }
-  .days { display:flex; gap:8px; overflow-x:auto; padding-bottom:6px; -webkit-overflow-scrolling:touch; }
-  .day { flex:0 0 auto; padding:10px 12px; border:1px solid var(--line); border-radius:10px; background:#fff; font-size:14px; text-align:center; cursor:pointer; min-width:84px; }
-  .day b { display:block; font-size:15px; }
-  .day small { color:var(--sub); }
-  .day.on { border-color:var(--main); background:#e8f0fe; color:var(--main); }
+  .cal { border:1px solid var(--line); border-radius:12px; padding:10px; background:#fff; }
+  .calh { display:flex; align-items:center; justify-content:space-between; margin-bottom:6px; }
+  .calh b { font-size:16px; }
+  .calh button { border:1px solid var(--line); background:#fff; border-radius:8px; width:38px; height:34px; font-size:16px; cursor:pointer; }
+  .calh button:disabled { opacity:.3; cursor:default; }
+  .calg { display:grid; grid-template-columns:repeat(7,1fr); gap:4px; text-align:center; }
+  .calg .wd { font-size:12px; color:var(--sub); padding:4px 0; }
+  .calg .wd.sun { color:#d93025; }
+  .calg .wd.sat { color:#1a73e8; }
+  .cd { position:relative; height:44px; border-radius:10px; font-size:15px; display:flex; align-items:center; justify-content:center; color:#bdc1c6; }
+  .cd.ok { color:#202124 !important; background:#e8f0fe; font-weight:700; cursor:pointer; }
+  .cd.ok::after { content:''; position:absolute; bottom:5px; width:5px; height:5px; border-radius:50%; background:var(--main); }
+  .cd.on { background:var(--main) !important; color:#fff !important; }
+  .cd.on::after { background:#fff; }
+  .calnote { font-size:12px; color:var(--sub); margin-top:8px; }
+  .seltitle { font-size:15px; font-weight:700; margin:14px 0 0; }
   .times { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:12px; }
   .time { padding:13px 6px; font-size:15px; border:1px solid var(--line); border-radius:10px; background:#fff; cursor:pointer; }
   .time.on { background:var(--main); color:#fff; border-color:var(--main); }
@@ -172,27 +183,53 @@ function loadSlots() {
   show('s3'); PICK = null; busy(false); $('m3').textContent = '';
   $('slotBox').innerHTML = '<div class="spin">가능한 시간을 불러오는 중…</div>';
   google.script.run.withSuccessHandler(function (r) {
-    DAYS = r.days || [];
+    DAYS = r.days || []; CAL = null;
     if (!DAYS.length) { $('slotBox').innerHTML = '<div class="msg">지금은 예약 가능한 시간이 없습니다. 담당자에게 연락해 주세요.</div>'; return; }
     drawDays(0);
   }).withFailureHandler(fail('m3')).api_slots(TOK);
 }
 
+var CAL = null, SEL = 0;
+function ym_(s) { return s.slice(0, 7); }
 function drawDays(sel) {
-  var h = '<div class="days">';
-  DAYS.forEach(function (d, i) {
-    var p = d.label.split(' (');
-    h += '<div class="day' + (i === sel ? ' on' : '') + '" onclick="drawDays(' + i + ')"><b>' + p[0] + '</b><small>' + (p[1] ? '(' + p[1] : '') + ' · ' + d.times.length + '개</small></div>';
-  });
-  h += '</div><div class="times">';
-  var am = false, pm = false;
-  DAYS[sel].times.forEach(function (t) {
-    var hour = Number(t.label.slice(0, 2));
-    if (hour < 12 && !am) { h += '<div class="sect">오전</div>'; am = true; }
-    if (hour >= 12 && !pm) { h += '<div class="sect">오후</div>'; pm = true; }
-    h += '<button class="time' + (PICK && PICK.t === t.t ? ' on' : '') + '" onclick="pick(' + sel + ',' + t.t + ')">' + t.label + '</button>';
-  });
-  $('slotBox').innerHTML = h + '</div>';
+  SEL = sel;
+  if (!CAL || ym_(DAYS[sel].date) !== CAL) CAL = ym_(DAYS[sel].date);
+  drawCal();
+}
+function moveCal(n) {
+  var y = Number(CAL.slice(0, 4)), m = Number(CAL.slice(5, 7)) - 1 + n;
+  var d = new Date(y, m, 1); CAL = d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2);
+  drawCal();
+}
+function drawCal() {
+  var y = Number(CAL.slice(0, 4)), m = Number(CAL.slice(5, 7)), first = new Date(y, m - 1, 1), last = new Date(y, m, 0).getDate();
+  var idx = {}; DAYS.forEach(function (d, i) { idx[d.date] = i; });
+  var months = DAYS.map(function (d) { return ym_(d.date); });
+  var minM = months[0], maxM = months[months.length - 1];
+  var h = '<div class="cal"><div class="calh"><button onclick="moveCal(-1)"' + (CAL <= minM ? ' disabled' : '') + '>‹</button><b>' + y + '년 ' + m + '월</b><button onclick="moveCal(1)"' + (CAL >= maxM ? ' disabled' : '') + '>›</button></div><div class="calg">';
+  ['일', '월', '화', '수', '목', '금', '토'].forEach(function (w, i) { h += '<div class="wd' + (i === 0 ? ' sun' : i === 6 ? ' sat' : '') + '">' + w + '</div>'; });
+  for (var b = 0; b < first.getDay(); b++) h += '<div></div>';
+  for (var d = 1; d <= last; d++) {
+    var key = CAL + '-' + ('0' + d).slice(-2), i = idx[key], wd = (first.getDay() + d - 1) % 7;
+    var cls = 'cd' + (wd === 0 ? ' sun' : wd === 6 ? ' sat' : '') + (i != null ? ' ok' : '') + (i === SEL ? ' on' : '');
+    h += '<div class="' + cls + '"' + (i != null ? ' onclick="drawDays(' + i + ')"' : '') + '>' + d + '</div>';
+  }
+  h += '</div><div class="calnote">파란 날짜를 누르면 그날 가능한 시간이 아래에 나옵니다.</div></div>';
+  var day = DAYS[SEL];
+  if (ym_(day.date) === CAL) {
+    h += '<div class="seltitle">' + esc(day.label) + ' 가능한 시간</div><div class="times">';
+    var am = false, pm = false;
+    day.times.forEach(function (t) {
+      var hour = Number(t.label.slice(0, 2));
+      if (hour < 12 && !am) { h += '<div class="sect">오전</div>'; am = true; }
+      if (hour >= 12 && !pm) { h += '<div class="sect">오후</div>'; pm = true; }
+      h += '<button class="time' + (PICK && PICK.t === t.t ? ' on' : '') + '" onclick="pick(' + SEL + ',' + t.t + ')">' + t.label + '</button>';
+    });
+    h += '</div>';
+  } else {
+    h += '<div class="calnote" style="margin-top:12px">이 달에서 파란 날짜를 골라 주세요.</div>';
+  }
+  $('slotBox').innerHTML = h;
 }
 
 function pick(sel, t) {
