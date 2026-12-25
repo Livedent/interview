@@ -105,6 +105,8 @@
     <button class="btn" id="b3" onclick="book()" disabled>이 시간으로 신청</button>
     <div class="msg err" id="m3"></div>
     <div class="note" style="margin-top:10px">가능한 시간이 없으면 아래 <b>문의하기</b>에서 '희망 일정 요청'을 골라 가능한 날짜·시간을 적어 주세요.</div>
+    <button class="btn ghost" id="bNo" onclick="noSlot()" style="margin-top:8px">가능한 시간이 없어요</button>
+    <div class="msg" id="mNo" style="color:#188038"></div>
   </div>
 
   <!-- 4. 완료 -->
@@ -150,7 +152,7 @@ function mkRun() {
     withSuccessHandler: function (fn) { S = fn; return o; },
     withFailureHandler: function (fn) { F = fn; return o; }
   };
-  ['api_info', 'api_verify', 'api_slots', 'api_book', 'api_ask', 'api_cancel', 'api_attend'].forEach(function (n) {
+  ['api_info', 'api_verify', 'api_slots', 'api_book', 'api_ask', 'api_cancel', 'api_attend', 'api_noSlot'].forEach(function (n) {
     o[n] = function () {
       var args = Array.prototype.slice.call(arguments), s = S, f = F, tries = 0;
       if (window.busyOn) window.busyOn(n);
@@ -239,6 +241,15 @@ function attend(ans) {
   }).withFailureHandler(function (e) { dis(false); $('mAtt').textContent = (e && e.message) || '오류가 났습니다. 잠시 뒤 다시 시도해 주세요.'; }).api_attend(TOK, ans);
 }
 var BK = null;
+function noSlot() {
+  if (!confirm('가능한 시간이 없다고 인사팀에 알릴까요?')) return;
+  $('mNo').textContent = ''; $('mNo').style.color = '#188038'; $('bNo').disabled = true;
+  google.script.run.withSuccessHandler(function (r) {
+    $('bNo').disabled = false;
+    if (!r.ok) { $('mNo').style.color = '#d93025'; $('mNo').textContent = r.msg; return; }
+    $('mNo').textContent = r.msg; $('askKind').value = '희망 일정 요청'; $('askCard').scrollIntoView({ behavior: 'smooth' });
+  }).withFailureHandler(function (e) { $('bNo').disabled = false; $('mNo').style.color = '#d93025'; $('mNo').textContent = (e && e.message) || '오류가 났습니다. 잠시 뒤 다시 시도해 주세요.'; }).api_noSlot(TOK);
+}
 function loadSlots(pre) {
   show('s3'); PICK = null; busy(false); $('m3').textContent = '';
   if (pre) { DAYS = pre; CAL = null; if (!DAYS.length) { $('slotBox').innerHTML = '<div class="msg">지금은 예약 가능한 시간이 없습니다. 담당자에게 연락해 주세요.</div>'; return; } drawDays(0); return; } // 확인 응답에 시간 목록이 같이 오면 바로 그린다
@@ -346,7 +357,7 @@ function cancel() {
 </script>
 <div id="busyLayer"><span class="hg">⏳</span><div id="busyMsg">잠시만 기다려 주세요…</div></div>
 <script>
-var BUSY_MSG = { api_verify: '확인하고 있어요…', api_book: '면접을 신청하고 있어요…', api_ask: '문의를 남기고 있어요…', api_cancel: '취소하고 있어요…', api_attend: '저장하고 있어요…' }, BUSY_N = 0;
+var BUSY_MSG = { api_verify: '확인하고 있어요…', api_book: '면접을 신청하고 있어요…', api_ask: '문의를 남기고 있어요…', api_cancel: '취소하고 있어요…', api_attend: '저장하고 있어요…', api_noSlot: '전달하고 있어요…' }, BUSY_N = 0;
 function busyOn(fn) { var m = BUSY_MSG[fn]; if (!m) return; BUSY_N++; document.getElementById('busyMsg').textContent = m; document.getElementById('busyLayer').classList.add('on'); }
 function busyOff(fn) { if (!BUSY_MSG[fn]) return; BUSY_N = Math.max(0, BUSY_N - 1); if (!BUSY_N) document.getElementById('busyLayer').classList.remove('on'); }
 </script>
