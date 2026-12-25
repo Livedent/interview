@@ -84,6 +84,12 @@
     <div class="big" id="cur"></div>
     <div class="note" id="place2"></div>
     <div class="waitbox hide" id="wait2"></div>
+    <div class="waitbox hide" id="att2" style="background:#e8f5e9;border-color:#a5d6a7">
+      <div id="attTxt"></div>
+      <button class="btn" id="bAttY" onclick="attend('확정')">참석 확정</button>
+      <button class="btn ghost" id="bAttN" onclick="attend('어려움')">참석이 어려워요</button>
+      <div class="msg err" id="mAtt"></div>
+    </div>
     <div id="chg">
       <button class="btn ghost" onclick="loadSlots()">다른 시간으로 변경</button>
       <button class="btn red" onclick="cancel()">면접 취소</button>
@@ -144,7 +150,7 @@ function mkRun() {
     withSuccessHandler: function (fn) { S = fn; return o; },
     withFailureHandler: function (fn) { F = fn; return o; }
   };
-  ['api_info', 'api_verify', 'api_slots', 'api_book', 'api_ask', 'api_cancel'].forEach(function (n) {
+  ['api_info', 'api_verify', 'api_slots', 'api_book', 'api_ask', 'api_cancel', 'api_attend'].forEach(function (n) {
     o[n] = function () {
       var args = Array.prototype.slice.call(arguments), s = S, f = F, tries = 0;
       if (window.busyOn) window.busyOn(n);
@@ -206,12 +212,33 @@ function waitTxt(id, when) {
   box.classList.remove('hide');
 }
 function showBooking(b) {
-  waitTxt('wait2', b.when);
+  waitTxt('wait2', b.when); BK = b; drawAtt(b);
   $('cur').textContent = b.when; $('m2').textContent = '';
   $('chg').classList.toggle('hide', !b.canChange); $('nochg').classList.toggle('hide', b.canChange);
   show('s2');
 }
 
+function drawAtt(b) {
+  var box = $('att2'); $('mAtt').textContent = '';
+  if (!b.canAttend && !b.attend) { box.classList.add('hide'); return; }
+  box.classList.remove('hide');
+  var a = b.attend;
+  $('attTxt').innerHTML = a === '확정' ? '✅ <b>참석이 확정되었습니다.</b> 면접 당일 뵙겠습니다.' : a === '불참문의' ? '인사팀에 <b>참석이 어렵다</b>고 전달했습니다. 담당자가 확인 후 연락드립니다.' : '면접 <b>참석 여부</b>를 알려 주세요. 인사팀이 면접을 준비하는 데 도움이 됩니다.';
+  $('bAttY').style.display = a === '확정' ? 'none' : ''; $('bAttY').textContent = a === '불참문의' ? '그래도 참석할게요' : '참석 확정';
+  $('bAttN').style.display = a === '불참문의' ? 'none' : ''; $('bAttN').textContent = a === '확정' ? '참석이 어려워졌어요' : '참석이 어려워요';
+}
+function attend(ans) {
+  if (ans !== '확정' && !confirm('참석이 어렵다고 인사팀에 알릴까요?')) return;
+  $('mAtt').textContent = '';
+  var bs = ['bAttY', 'bAttN'], dis = function (x) { bs.forEach(function (i) { $(i).disabled = x; }); };
+  dis(true);
+  google.script.run.withSuccessHandler(function (r) {
+    dis(false);
+    if (!r.ok) { $('mAtt').textContent = r.msg; return; }
+    BK.attend = r.attend; drawAtt(BK);
+  }).withFailureHandler(function (e) { dis(false); $('mAtt').textContent = (e && e.message) || '오류가 났습니다. 잠시 뒤 다시 시도해 주세요.'; }).api_attend(TOK, ans);
+}
+var BK = null;
 function loadSlots(pre) {
   show('s3'); PICK = null; busy(false); $('m3').textContent = '';
   if (pre) { DAYS = pre; CAL = null; if (!DAYS.length) { $('slotBox').innerHTML = '<div class="msg">지금은 예약 가능한 시간이 없습니다. 담당자에게 연락해 주세요.</div>'; return; } drawDays(0); return; } // 확인 응답에 시간 목록이 같이 오면 바로 그린다
@@ -319,7 +346,7 @@ function cancel() {
 </script>
 <div id="busyLayer"><span class="hg">⏳</span><div id="busyMsg">잠시만 기다려 주세요…</div></div>
 <script>
-var BUSY_MSG = { api_verify: '확인하고 있어요…', api_book: '면접을 신청하고 있어요…', api_ask: '문의를 남기고 있어요…', api_cancel: '취소하고 있어요…' }, BUSY_N = 0;
+var BUSY_MSG = { api_verify: '확인하고 있어요…', api_book: '면접을 신청하고 있어요…', api_ask: '문의를 남기고 있어요…', api_cancel: '취소하고 있어요…', api_attend: '저장하고 있어요…' }, BUSY_N = 0;
 function busyOn(fn) { var m = BUSY_MSG[fn]; if (!m) return; BUSY_N++; document.getElementById('busyMsg').textContent = m; document.getElementById('busyLayer').classList.add('on'); }
 function busyOff(fn) { if (!BUSY_MSG[fn]) return; BUSY_N = Math.max(0, BUSY_N - 1); if (!BUSY_N) document.getElementById('busyLayer').classList.remove('on'); }
 </script>
