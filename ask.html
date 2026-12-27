@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>채용 문의 - 주식회사 라브(라이브오랄스)</title>
+<meta name="robots" content="noindex,nofollow">
+<style>
+  :root { --main:#1a73e8; --line:#e3e6ea; --sub:#5f6368; --bg:#f6f8fb; --ok:#188038; --bad:#d93025; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif; background:var(--bg); color:#202124; }
+  .hero { background:var(--main); color:#fff; text-align:center; padding:26px 16px 46px; }
+  .hero .hi { font-size:14px; opacity:.92; }
+  .hero h1 { font-size:24px; margin:6px 0 0; font-weight:800; }
+  .coCard { position:relative; display:block; width:max-content; max-width:86%; margin:-24px auto 0; background:#fff; border-radius:10px; padding:12px 24px; font-size:16px; font-weight:700; text-align:center; box-shadow:0 2px 10px rgba(32,33,36,.16); }
+  .wrap { max-width:520px; margin:0 auto; padding:18px 16px 56px; }
+  .tabs { display:flex; background:#e8ecf2; border-radius:12px; padding:4px; margin-bottom:14px; }
+  .tab { flex:1; text-align:center; padding:11px 4px; font-size:15px; font-weight:700; color:var(--sub); border-radius:9px; cursor:pointer; border:0; background:transparent; font-family:inherit; }
+  .tab.on { background:#fff; color:var(--main); box-shadow:0 1px 4px rgba(32,33,36,.12); }
+  .card { background:#fff; border:1px solid var(--line); border-radius:14px; padding:18px; margin-bottom:14px; }
+  .card h2 { font-size:17px; margin:0 0 4px; }
+  label { display:block; font-size:14px; color:var(--sub); margin:14px 0 6px; }
+  input, select, textarea { width:100%; font-size:17px; padding:13px 12px; border:1px solid #c9ced6; border-radius:10px; font-family:inherit; background:#fff; }
+  textarea { min-height:140px; resize:vertical; line-height:1.5; }
+  input:focus, select:focus, textarea:focus { outline:2px solid var(--main); border-color:transparent; }
+  .btn { width:100%; font-size:17px; font-weight:600; padding:14px; border:0; border-radius:10px; background:var(--main); color:#fff; margin-top:16px; cursor:pointer; font-family:inherit; }
+  .btn:disabled { background:#9bbcf0; }
+  .btn.ghost { background:#fff; color:var(--main); border:1px solid var(--main); }
+  .msg { font-size:14px; margin-top:12px; line-height:1.5; }
+  .msg.err { color:var(--bad); }
+  .msg.ok { color:var(--ok); }
+  .note { font-size:13px; color:var(--sub); line-height:1.6; }
+  .agree { display:flex; gap:10px; align-items:flex-start; margin-top:14px; font-size:14px; line-height:1.5; }
+  .agree input { width:20px; height:20px; margin-top:2px; flex:none; }
+  details.pv { margin-top:8px; font-size:13px; color:var(--sub); line-height:1.6; }
+  details.pv summary { cursor:pointer; text-decoration:underline; }
+  .hp { position:absolute; left:-9999px; width:1px; height:1px; overflow:hidden; }
+  .qa { border-top:1px solid var(--line); padding:14px 0; }
+  .qa:first-child { border-top:0; padding-top:4px; }
+  .qa .meta { font-size:12px; color:var(--sub); margin-bottom:6px; }
+  .qa .q { white-space:pre-wrap; line-height:1.55; font-size:15px; }
+  .qa .a { margin-top:10px; background:#e8f0fe; border-radius:10px; padding:12px 14px; white-space:pre-wrap; line-height:1.55; font-size:15px; }
+  .qa .a .who { font-size:12px; color:#1a56b8; font-weight:700; margin-bottom:4px; }
+  .qa .wait { margin-top:10px; font-size:14px; color:var(--sub); }
+  .hide { display:none; }
+  .hg { display:inline-block; animation:hgflip 1.8s infinite; }
+  @keyframes hgflip { 0%,45% { transform:rotate(0) } 50%,95% { transform:rotate(180deg) } 100% { transform:rotate(180deg) } }
+  #busyLayer { position:fixed; inset:0; background:rgba(255,255,255,.7); display:none; align-items:center; justify-content:center; z-index:9; font-size:16px; font-weight:600; flex-direction:column; gap:8px; }
+</style>
+</head>
+<body>
+<div class="hero"><div class="hi" id="hi">안녕하세요.</div><h1 id="ht">채용 문의</h1></div>
+<div class="coCard" id="co">주식회사 라브(라이브오랄스)</div>
+<div class="wrap">
+  <div class="tabs">
+    <button class="tab on" id="tabA" onclick="go('ask')">문의하기</button>
+    <button class="tab" id="tabL" onclick="go('list')">내 문의·답변 확인</button>
+  </div>
+
+  <div id="pAsk">
+    <div class="card">
+      <h2>궁금한 점을 남겨 주세요</h2>
+      <div class="note">로그인이나 회원가입 없이 이름과 연락처만 적으시면 됩니다. 답변이 등록되면 문자로 알려 드리고, 이 화면의 [내 문의·답변 확인]에서도 볼 수 있어요.</div>
+      <label for="nm">이름</label>
+      <input id="nm" autocomplete="name" placeholder="홍길동" maxlength="20">
+      <label for="ph">휴대폰 번호</label>
+      <input id="ph" type="tel" inputmode="tel" autocomplete="tel" placeholder="010-1234-5678" maxlength="13">
+      <label for="job">문의하시는 포지션</label>
+      <select id="job"></select>
+      <label for="tx">문의 내용</label>
+      <textarea id="tx" maxlength="1000" placeholder="예) 근무 시간, 연봉 협의, 지원 방법, 면접 일정 등 궁금한 내용을 적어 주세요."></textarea>
+      <div class="hp"><label>비워 두세요<input id="hp" tabindex="-1" autocomplete="off"></label></div>
+      <label class="agree"><input type="checkbox" id="ag"><span>개인정보 수집·이용에 동의합니다. (필수)</span></label>
+      <details class="pv"><summary>자세히 보기</summary>
+        수집 항목: 이름, 휴대폰 번호, 문의 내용<br>이용 목적: 문의 답변, 채용 상담 및 안내<br>보유 기간: 문의 접수일부터 180일 뒤 연락처와 문의 내용을 파기합니다.<br>동의를 거부할 수 있으나, 이 경우 문의 접수와 답변이 어렵습니다.</details>
+      <button class="btn" id="send" onclick="ask()">문의 보내기</button>
+      <div class="msg" id="askMsg"></div>
+    </div>
+    <div class="card hide" id="after">
+      <h2>접수되었습니다</h2>
+      <div class="note" style="margin-bottom:6px">담당자가 확인하고 답변드릴게요. 아래는 지금까지 남기신 문의입니다.</div>
+      <div id="afterList"></div>
+    </div>
+  </div>
+
+  <div id="pList" class="hide">
+    <div class="card">
+      <h2>남기신 문의와 답변 확인</h2>
+      <div class="note">문의할 때 입력한 이름과 휴대폰 번호를 그대로 넣어 주세요.</div>
+      <label for="nm2">이름</label>
+      <input id="nm2" autocomplete="name" placeholder="홍길동" maxlength="20">
+      <label for="ph2">휴대폰 번호</label>
+      <input id="ph2" type="tel" inputmode="tel" autocomplete="tel" placeholder="010-1234-5678" maxlength="13">
+      <button class="btn" onclick="list()">확인하기</button>
+      <div class="msg" id="listMsg"></div>
+    </div>
+    <div class="card hide" id="listCard">
+      <div id="listBox"></div>
+      <button class="btn ghost" onclick="moreAsk()">추가로 문의하기</button>
+    </div>
+  </div>
+</div>
+<div id="busyLayer"><div class="hg" style="font-size:28px">⏳</div><div id="busyTx">처리하고 있어요…</div></div>
+<script>
+var API = 'https://script.google.com/macros/s/AKfycbz81VJ4WP8VEDNNnXzB-f490DYBN82Bm-hbQp4QjTsq0cEpjBD648MVC6DPY_JQnN_7/exec';
+var Q = new URLSearchParams(location.search), SRC = (Q.get('src') || '').slice(0, 20);
+function $(id) { return document.getElementById(id); }
+function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+function busy(on, tx) { $('busyTx').textContent = tx || '처리하고 있어요…'; $('busyLayer').style.display = on ? 'flex' : 'none'; }
+function call(fn, args, tx) {
+  busy(true, tx);
+  var tries = 0;
+  return new Promise(function (ok, bad) {
+    (function go() {
+      fetch(API, { method: 'POST', body: JSON.stringify({ fn: fn, args: args }), redirect: 'follow' })
+        .then(function (r) { return r.json(); })
+        .then(function (j) { busy(false); if (j.error) bad(new Error(j.error)); else ok(j.result); })
+        .catch(function () { if (++tries < 2) return setTimeout(go, 1200); busy(false); bad(new Error('연결이 원활하지 않습니다. 잠시 뒤 다시 시도해 주세요.')); });
+    })();
+  });
+}
+function fmtPh(s) {
+  var d = String(s || '').replace(/\D/g, '').slice(0, 11);
+  if (d.length > 7) return d.slice(0, 3) + '-' + d.slice(3, 7) + '-' + d.slice(7);
+  if (d.length > 3) return d.slice(0, 3) + '-' + d.slice(3);
+  return d;
+}
+['ph', 'ph2'].forEach(function (id) { $(id).addEventListener('input', function () { this.value = fmtPh(this.value); }); });
+function go(t) {
+  $('pAsk').classList.toggle('hide', t !== 'ask'); $('pList').classList.toggle('hide', t !== 'list');
+  $('tabA').classList.toggle('on', t === 'ask'); $('tabL').classList.toggle('on', t === 'list');
+  if (t === 'list') { $('nm2').value = $('nm2').value || $('nm').value; $('ph2').value = $('ph2').value || $('ph').value; }
+  window.scrollTo(0, 0);
+}
+function moreAsk() { $('nm').value = $('nm2').value; $('ph').value = $('ph2').value; go('ask'); $('tx').focus(); }
+function render(items) {
+  if (!items.length) return '<div class="note">남기신 문의가 없습니다.</div>';
+  return items.slice().reverse().map(function (it) {
+    return '<div class="qa"><div class="meta">' + esc(it.job || '') + ' · ' + esc(it.at) + '</div><div class="q">' + esc(it.q) + '</div>' +
+      (it.a ? '<div class="a"><div class="who">인사팀 답변 · ' + esc(it.aAt) + '</div>' + esc(it.a) + '</div>' : '<div class="wait">답변을 기다리고 있어요. 등록되면 문자로 알려 드립니다.</div>') + '</div>';
+  }).join('');
+}
+function ask() {
+  var nm = $('nm').value.trim(), ph = $('ph').value.trim(), tx = $('tx').value.trim(), m = $('askMsg');
+  m.className = 'msg err';
+  if (!nm) { m.textContent = '이름을 입력해 주세요.'; return; }
+  if (String(ph).replace(/\D/g, '').length < 10) { m.textContent = '휴대폰 번호를 정확히 입력해 주세요.'; return; }
+  if (tx.length < 5) { m.textContent = '문의 내용을 5자 이상 적어 주세요.'; return; }
+  if (!$('ag').checked) { m.textContent = '개인정보 수집·이용에 동의해 주세요.'; return; }
+  $('send').disabled = true; m.textContent = '';
+  call('api_qaAsk', [nm, ph, $('job').value, tx, SRC, $('hp').value], '문의를 보내고 있어요…').then(function (r) {
+    $('send').disabled = false;
+    if (!r.ok) { m.textContent = r.msg; return; }
+    try { sessionStorage.setItem('qa', JSON.stringify({ n: nm, p: ph })); } catch (e) {}
+    $('tx').value = ''; m.className = 'msg ok'; m.textContent = '문의가 접수되었습니다.';
+    $('after').classList.remove('hide'); $('afterList').innerHTML = render(r.items || []);
+    $('after').scrollIntoView({ behavior: 'smooth' });
+  }).catch(function (e) { $('send').disabled = false; m.textContent = e.message; });
+}
+function list() {
+  var nm = $('nm2').value.trim(), ph = $('ph2').value.trim(), m = $('listMsg');
+  m.className = 'msg err'; m.textContent = '';
+  if (!nm || String(ph).replace(/\D/g, '').length < 10) { m.textContent = '이름과 휴대폰 번호를 입력해 주세요.'; return; }
+  call('api_qaList', [nm, ph], '확인하고 있어요…').then(function (r) {
+    if (!r.ok) { m.textContent = r.msg; $('listCard').classList.add('hide'); return; }
+    try { sessionStorage.setItem('qa', JSON.stringify({ n: nm, p: ph })); } catch (e) {}
+    $('listBox').innerHTML = render(r.items || []); $('listCard').classList.remove('hide');
+    $('listCard').scrollIntoView({ behavior: 'smooth' });
+  }).catch(function (e) { m.textContent = e.message; });
+}
+(function init() {
+  try { var s = JSON.parse(sessionStorage.getItem('qa') || 'null'); if (s) { $('nm').value = $('nm2').value = s.n; $('ph').value = $('ph2').value = s.p; } } catch (e) {}
+  call('api_qaInfo', [], '불러오는 중…').then(function (r) {
+    $('co').textContent = r.company || '주식회사 라브(라이브오랄스)';
+    var want = Q.get('job') || '';
+    $('job').innerHTML = (r.jobs || ['기타']).map(function (j) { return '<option' + (j === want ? ' selected' : '') + '>' + esc(j) + '</option>'; }).join('');
+  }).catch(function () { $('job').innerHTML = '<option>기타</option>'; });
+  if (Q.get('tab') === 'list') go('list');
+})();
+</script>
+</body>
+</html>
