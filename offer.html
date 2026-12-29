@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>입사 확정 회신</title>
+<meta name="robots" content="noindex,nofollow">
+<style>
+  :root { --main:#1a73e8; --line:#e3e6ea; --sub:#5f6368; --bg:#f6f8fb; --ok:#188038; --bad:#d93025; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif; background:var(--bg); color:#202124; }
+  .hero { background:linear-gradient(135deg,#1a73e8,#6c4ee6); color:#fff; text-align:center; padding:30px 16px 50px; }
+  .hero .hi { font-size:14px; opacity:.92; }
+  .hero h1 { font-size:24px; margin:8px 0 0; font-weight:800; line-height:1.35; }
+  .coCard { position:relative; display:block; width:max-content; max-width:86%; margin:-24px auto 0; background:#fff; border-radius:10px; padding:12px 24px; font-size:16px; font-weight:700; text-align:center; box-shadow:0 2px 10px rgba(32,33,36,.16); }
+  .wrap { max-width:520px; margin:0 auto; padding:18px 16px 56px; }
+  .card { background:#fff; border:1px solid var(--line); border-radius:14px; padding:18px; margin-bottom:14px; }
+  .card h2 { font-size:17px; margin:0 0 8px; }
+  .lead { font-size:15px; line-height:1.65; }
+  label.l { display:block; font-size:14px; color:var(--sub); margin:16px 0 6px; }
+  input, textarea { width:100%; font-size:17px; padding:13px 12px; border:1px solid #c9ced6; border-radius:10px; font-family:inherit; background:#fff; }
+  textarea { min-height:96px; resize:vertical; line-height:1.5; }
+  input:focus, textarea:focus { outline:2px solid var(--main); border-color:transparent; }
+  .opt { display:flex; gap:12px; align-items:center; width:100%; text-align:left; border:1.5px solid var(--line); background:#fff; border-radius:12px; padding:14px; margin-top:10px; cursor:pointer; font-family:inherit; font-size:16px; color:#202124; }
+  .opt .ic { font-size:24px; flex:none; }
+  .opt .t { font-weight:700; }
+  .opt .d { font-size:13px; color:var(--sub); margin-top:2px; }
+  .opt.on { border-color:var(--main); background:#eef4ff; box-shadow:0 0 0 2px rgba(26,115,232,.15); }
+  .opt.on.no { border-color:#c5221f; background:#fdf0ef; }
+  .btn { width:100%; font-size:17px; font-weight:700; padding:15px; border:0; border-radius:10px; background:var(--main); color:#fff; margin-top:18px; cursor:pointer; font-family:inherit; }
+  .btn:disabled { background:#9bbcf0; }
+  .msg { font-size:14px; margin-top:12px; line-height:1.5; }
+  .msg.err { color:var(--bad); }
+  .note { font-size:13px; color:var(--sub); line-height:1.6; }
+  .prev { background:#f1f3f4; border-radius:10px; padding:10px 12px; font-size:14px; margin-bottom:6px; }
+  .done { text-align:center; padding:28px 18px; }
+  .done .big { font-size:46px; }
+  .done h2 { font-size:20px; margin:10px 0 8px; }
+  .hide { display:none; }
+  .hg { display:inline-block; animation:hgflip 1.8s infinite; }
+  @keyframes hgflip { 0%,45% { transform:rotate(0) } 50%,95% { transform:rotate(180deg) } 100% { transform:rotate(180deg) } }
+  #busyLayer { position:fixed; inset:0; background:rgba(255,255,255,.7); display:none; align-items:center; justify-content:center; z-index:9; font-size:16px; font-weight:600; flex-direction:column; gap:8px; }
+</style>
+</head>
+<body>
+<div class="hero"><div class="hi" id="hi">축하합니다</div><h1 id="ht">최종 합격을 축하드립니다</h1></div>
+<div class="coCard" id="co">불러오는 중…</div>
+<div class="wrap">
+  <div class="card hide" id="err"><h2>안내</h2><div class="lead" id="errTx"></div></div>
+
+  <div id="form" class="hide">
+    <div class="card">
+      <div class="lead" id="lead"></div>
+    </div>
+    <div class="card">
+      <h2>입사 의사를 알려 주세요</h2>
+      <div class="prev hide" id="prev"></div>
+      <button class="opt" id="oY" onclick="pick('확정')"><span class="ic">🎉</span><span><div class="t">입사를 확정합니다</div><div class="d">함께하겠습니다. 입사 서류와 첫 출근 안내를 기다릴게요.</div></span></button>
+      <button class="opt" id="oT" onclick="pick('상담')"><span class="ic">💬</span><span><div class="t">먼저 상담하고 싶어요</div><div class="d">처우·입사일 등 확인하고 싶은 점이 있어요. 담당자가 전화드립니다.</div></span></button>
+      <button class="opt" id="oN" onclick="pick('어려움')"><span class="ic">🙏</span><span><div class="t">이번에는 입사가 어렵습니다</div><div class="d">사정이 있어 이번에는 함께하기 어려워요.</div></span></button>
+
+      <div id="dateBox" class="hide">
+        <label class="l" for="dt">입사 가능한 날 (선택)</label>
+        <input id="dt" type="date">
+      </div>
+      <label class="l" for="mm" id="mmL">전하고 싶은 말 (선택)</label>
+      <textarea id="mm" maxlength="500" placeholder="자유롭게 남겨 주세요."></textarea>
+
+      <label class="l" for="l4">본인 확인: 합격 문자를 받은 휴대폰 번호 뒤 4자리</label>
+      <input id="l4" type="tel" inputmode="numeric" maxlength="4" placeholder="예) 1234" autocomplete="off">
+
+      <button class="btn" id="send" onclick="send()" disabled>회신 보내기</button>
+      <div class="msg" id="msg"></div>
+      <div class="note" style="margin-top:12px">보내 주신 답변은 인사팀에만 전달되며, 채용 진행 목적으로만 사용합니다. <span id="ct"></span></div>
+    </div>
+  </div>
+
+  <div class="card done hide" id="done">
+    <div class="big" id="dIc">🎉</div>
+    <h2 id="dH">회신이 전달되었습니다</h2>
+    <div class="lead" id="dTx"></div>
+    <div class="note" style="margin-top:14px" id="dCt"></div>
+    <button class="btn" style="background:#fff;color:var(--main);border:1px solid var(--main)" onclick="again()">답변 바꾸기</button>
+  </div>
+</div>
+<div id="busyLayer"><div class="hg" style="font-size:28px">⏳</div><div id="busyTx">처리하고 있어요…</div></div>
+<script>
+var API = 'https://script.google.com/macros/s/AKfycbz81VJ4WP8VEDNNnXzB-f490DYBN82Bm-hbQp4QjTsq0cEpjBD648MVC6DPY_JQnN_7/exec';
+var Q = new URLSearchParams(location.search), TOK = (Q.get('t') || '').replace(/[^0-9a-f]/gi, ''), ANS = '', INFO = null;
+var LBL = { '확정': '입사 확정', '상담': '상담 먼저', '어려움': '입사 어려움' };
+function $(id) { return document.getElementById(id); }
+function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+function busy(on, tx) { $('busyTx').textContent = tx || '처리하고 있어요…'; $('busyLayer').style.display = on ? 'flex' : 'none'; }
+function call(fn, args, tx) {
+  busy(true, tx);
+  var tries = 0;
+  return new Promise(function (ok, bad) {
+    (function go() {
+      fetch(API, { method: 'POST', body: JSON.stringify({ fn: fn, args: args }), redirect: 'follow' })
+        .then(function (r) { return r.json(); })
+        .then(function (j) { busy(false); if (j.error) bad(new Error(j.error)); else ok(j.result); })
+        .catch(function () { if (++tries < 2) return setTimeout(go, 1200); busy(false); bad(new Error('연결이 원활하지 않습니다. 잠시 뒤 다시 시도해 주세요.')); });
+    })();
+  });
+}
+function showErr(t) { $('form').classList.add('hide'); $('done').classList.add('hide'); $('err').classList.remove('hide'); $('errTx').textContent = t; }
+function pick(a) {
+  ANS = a;
+  $('oY').classList.toggle('on', a === '확정'); $('oT').classList.toggle('on', a === '상담'); $('oN').classList.toggle('on', a === '어려움'); $('oN').classList.toggle('no', a === '어려움');
+  $('dateBox').classList.toggle('hide', a === '어려움');
+  $('mmL').textContent = a === '확정' ? '전하고 싶은 말 (선택)' : a === '상담' ? '상담하고 싶은 내용 (선택)' : '사유 (선택, 남겨 주시면 큰 도움이 됩니다)';
+  $('mm').placeholder = a === '확정' ? '예) 잘 부탁드립니다! / 첫 출근 전에 준비할 것이 있으면 알려 주세요.' : a === '상담' ? '예) 연봉·입사일 조정, 근무 조건 등' : '예) 다른 회사 입사 결정 등';
+  $('send').disabled = false;
+}
+function send() {
+  var l4 = $('l4').value.replace(/\D/g, ''), m = $('msg');
+  m.className = 'msg err'; m.textContent = '';
+  if (!ANS) { m.textContent = '답변을 골라 주세요.'; return; }
+  if (l4.length !== 4) { m.textContent = '휴대폰 번호 뒤 4자리를 입력해 주세요.'; $('l4').focus(); return; }
+  if (ANS === '어려움' && !confirm('이번에는 입사가 어렵다고 회신할까요?')) return;
+  $('send').disabled = true;
+  call('api_offerReply', [TOK, l4, ANS, ANS === '어려움' ? '' : $('dt').value, $('mm').value], '회신을 보내고 있어요…').then(function (r) {
+    $('send').disabled = false;
+    if (!r.ok) { m.textContent = r.msg; return; }
+    $('form').classList.add('hide'); $('done').classList.remove('hide');
+    $('dIc').textContent = ANS === '확정' ? '🎉' : ANS === '상담' ? '💬' : '🙏';
+    $('dH').textContent = ANS === '확정' ? '입사 확정, 정말 환영합니다!' : ANS === '상담' ? '상담 요청이 전달되었습니다' : '회신해 주셔서 감사합니다';
+    $('dTx').textContent = r.msg;
+    $('dCt').textContent = INFO && INFO.contact ? '문의: ' + INFO.contact : '';
+    window.scrollTo(0, 0);
+  }).catch(function (e) { $('send').disabled = false; m.textContent = e.message; });
+}
+function again() { $('done').classList.add('hide'); $('form').classList.remove('hide'); window.scrollTo(0, 0); }
+(function init() {
+  if (TOK.length < 12) { $('co').textContent = '입사 확정 회신'; showErr('링크 주소가 올바르지 않습니다. 합격 문자에 있는 링크를 다시 눌러 주세요.'); return; }
+  call('api_offerInfo', [TOK], '불러오는 중…').then(function (r) {
+    INFO = r;
+    if (!r.ok) { $('co').textContent = '입사 확정 회신'; showErr(r.msg); return; }
+    $('co').textContent = r.company + (r.job ? ' · ' + r.job : '');
+    document.title = '입사 확정 회신 - ' + r.company;
+    if (!r.open) { showErr('지금은 온라인으로 회신을 받을 수 없습니다.' + (r.contact ? ' ' + r.contact + '로 연락해 주세요.' : ' 담당자에게 연락해 주세요.')); return; }
+    $('hi').textContent = r.name + '님';
+    $('lead').innerHTML = '<b>' + esc(r.name) + '</b>님, ' + esc(r.company) + ' <b>' + esc(r.job) + '</b> 최종 합격을 진심으로 축하드립니다.<br>함께 성장해 갈 날을 기대하며, 아래에서 입사 의사를 알려 주세요. 1분이면 됩니다.';
+    $('ct').textContent = r.contact ? '궁금한 점은 ' + r.contact + '로 연락해 주세요.' : '';
+    if (r.ans) { $('prev').classList.remove('hide'); $('prev').textContent = '이미 \'' + (LBL[r.ans] || r.ans) + '\'(으)로 회신하셨어요 (' + String(r.ansAt).slice(5) + '). 바꾸시려면 다시 골라 보내 주세요.'; }
+    $('form').classList.remove('hide');
+  }).catch(function (e) { $('co').textContent = '입사 확정 회신'; showErr(e.message); });
+})();
+</script>
+</body>
+</html>
