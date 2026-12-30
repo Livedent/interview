@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>입사 서류 제출</title>
+<meta name="robots" content="noindex,nofollow">
+<style>
+  :root { --main:#1a73e8; --line:#e3e6ea; --sub:#5f6368; --bg:#f6f8fb; --ok:#188038; --bad:#d93025; --warn:#e37400; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif; background:var(--bg); color:#202124; }
+  .hero { background:linear-gradient(135deg,#1a73e8,#0f9d58); color:#fff; text-align:center; padding:28px 16px 48px; }
+  .hero .hi { font-size:14px; opacity:.92; }
+  .hero h1 { font-size:23px; margin:8px 0 0; font-weight:800; line-height:1.35; }
+  .coCard { position:relative; display:block; width:max-content; max-width:88%; margin:-24px auto 0; background:#fff; border-radius:10px; padding:12px 22px; font-size:15px; font-weight:700; text-align:center; box-shadow:0 2px 10px rgba(32,33,36,.16); }
+  .wrap { max-width:560px; margin:0 auto; padding:18px 14px 60px; }
+  .card { background:#fff; border:1px solid var(--line); border-radius:14px; padding:16px; margin-bottom:14px; }
+  .card h2 { font-size:17px; margin:0 0 8px; }
+  .lead { font-size:15px; line-height:1.65; }
+  .meta { display:flex; gap:8px; flex-wrap:wrap; margin-top:10px; }
+  .meta span { background:#eef4ff; color:#174ea6; border-radius:8px; padding:4px 10px; font-size:13px; font-weight:600; }
+  label.l { display:block; font-size:14px; color:var(--sub); margin:14px 0 6px; }
+  input[type=text], input[type=tel], input[type=email], textarea { width:100%; font-size:16px; padding:12px; border:1px solid #c9ced6; border-radius:10px; font-family:inherit; background:#fff; }
+  textarea { min-height:70px; resize:vertical; line-height:1.5; }
+  input:focus, textarea:focus { outline:2px solid var(--main); border-color:transparent; }
+  .row2 { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+  .btn { width:100%; font-size:17px; font-weight:700; padding:15px; border:0; border-radius:10px; background:var(--main); color:#fff; margin-top:16px; cursor:pointer; font-family:inherit; }
+  .btn:disabled { background:#9bbcf0; }
+  .sbtn { font-size:14px; font-weight:600; padding:9px 12px; border-radius:9px; border:1px solid var(--main); background:var(--main); color:#fff; cursor:pointer; font-family:inherit; white-space:nowrap; }
+  .sbtn.g { background:#fff; color:var(--main); }
+  .sbtn.n { background:#fff; color:var(--sub); border-color:#c9ced6; }
+  .sbtn.n.on { background:#f1f3f4; color:#202124; border-color:#80868b; }
+  .msg { font-size:14px; margin-top:10px; line-height:1.5; }
+  .msg.err { color:var(--bad); }
+  .note { font-size:13px; color:var(--sub); line-height:1.6; }
+  .item { border:1.5px solid var(--line); border-radius:12px; padding:12px; margin-top:10px; }
+  .item.ok { border-color:#b7dfc3; background:#f3faf5; }
+  .item.na { background:#f6f7f8; }
+  .item .top { display:flex; gap:8px; align-items:center; }
+  .item .nm { font-weight:700; font-size:15px; flex:1; }
+  .kd { font-size:11px; font-weight:700; border-radius:6px; padding:2px 6px; background:#fce8e6; color:var(--bad); }
+  .kd.opt { background:#eef1f5; color:var(--sub); } .kd.cond { background:#fef7e0; color:var(--warn); }
+  .item .ds { font-size:13px; color:var(--sub); margin-top:4px; line-height:1.5; }
+  .item .st { font-size:13px; margin-top:6px; font-weight:600; }
+  .item .acts { display:flex; gap:6px; flex-wrap:wrap; margin-top:8px; }
+  .prog { height:8px; background:#eef1f5; border-radius:5px; overflow:hidden; margin:8px 0 4px; } .prog i { display:block; height:100%; background:var(--ok); transition:width .3s; }
+  .consent { background:#f8f9fb; border-radius:10px; padding:10px 12px; font-size:13px; line-height:1.6; color:#3c4043; max-height:190px; overflow:auto; }
+  .ck { display:flex; gap:8px; align-items:flex-start; margin-top:10px; font-size:15px; font-weight:600; }
+  .ck input { width:20px; height:20px; margin-top:1px; }
+  .done { text-align:center; padding:26px 16px; }
+  .done .big { font-size:46px; }
+  .hide { display:none; }
+  .hg { display:inline-block; animation:hgflip 1.8s infinite; }
+  @keyframes hgflip { 0%,45% { transform:rotate(0) } 50%,95% { transform:rotate(180deg) } 100% { transform:rotate(180deg) } }
+  #busyLayer { position:fixed; inset:0; background:rgba(255,255,255,.75); display:none; align-items:center; justify-content:center; z-index:9; font-size:16px; font-weight:600; flex-direction:column; gap:8px; text-align:center; padding:20px; }
+</style>
+</head>
+<body>
+<div class="hero"><div class="hi" id="hi">입사를 환영합니다</div><h1>입사 서류 제출</h1></div>
+<div class="coCard" id="co">불러오는 중…</div>
+<div class="wrap">
+  <div class="card hide" id="err"><h2>안내</h2><div class="lead" id="errTx"></div></div>
+
+  <div class="card hide" id="vCard">
+    <div class="lead" id="lead"></div>
+    <div class="meta" id="meta"></div>
+    <label class="l" for="l4">본인 확인: 안내 문자를 받은 휴대폰 번호 뒤 4자리</label>
+    <input id="l4" type="tel" inputmode="numeric" maxlength="4" placeholder="예) 1234" autocomplete="off">
+    <button class="btn" id="vGo" onclick="verify()">확인하고 서류 올리기</button>
+    <div class="msg err" id="vMsg"></div>
+  </div>
+
+  <div id="main" class="hide">
+    <div class="card">
+      <h2>1. 서류 올리기</h2>
+      <div class="note">휴대폰 카메라로 찍어 올리거나 PDF를 올려 주세요. 글자가 잘 보이게 밝은 곳에서 찍어 주세요. 한 서류에 여러 장이면 여러 번 올리면 됩니다.</div>
+      <div class="prog"><i id="pg" style="width:0"></i></div>
+      <div class="note" id="pgTx"></div>
+      <div id="items"></div>
+    </div>
+    <div class="card">
+      <h2>2. 입사 정보</h2>
+      <div class="note">급여 지급과 4대보험 신고에 필요한 정보입니다. 인사·재무 담당자만 봅니다.</div>
+      <div class="note hide" id="infoDone" style="color:var(--ok);font-weight:600;margin-top:6px">✅ 입사 정보를 이미 제출하셨어요. 바꿀 때만 다시 모두 입력해 주세요 (비워 두면 그대로 둡니다).</div>
+      <label class="l" for="fAddr">주민등록상 주소 *</label><input id="fAddr" type="text" maxlength="200" placeholder="예) 서울시 강남구 ○○로 12, 101동 1001호">
+      <label class="l" for="fEmail">개인 이메일</label><input id="fEmail" type="email" maxlength="100" placeholder="예) name@gmail.com">
+      <label class="l">급여 계좌 * (본인 명의)</label>
+      <div class="row2"><input id="fBank" type="text" maxlength="30" placeholder="은행 (예: 국민)"><input id="fHolder" type="text" maxlength="30" placeholder="예금주"></div>
+      <input id="fAcct" type="tel" inputmode="numeric" maxlength="30" placeholder="계좌번호 (숫자와 -)" style="margin-top:8px">
+      <label class="l">비상연락처 *</label>
+      <div class="row2"><input id="fEmName" type="text" maxlength="30" placeholder="이름"><input id="fEmRel" type="text" maxlength="20" placeholder="관계 (예: 배우자)"></div>
+      <input id="fEmPhone" type="tel" maxlength="20" placeholder="휴대폰 번호" style="margin-top:8px">
+      <label class="l" for="fNote">전달할 내용 (선택)</label><textarea id="fNote" maxlength="500" placeholder="예) 졸업증명서는 다음 주에 발급 예정입니다."></textarea>
+    </div>
+    <div class="card">
+      <h2>3. 개인정보 수집·이용 동의</h2>
+      <div class="consent">
+        <b>수집 항목</b>: 성명, 주소, 연락처, 이메일, 급여 계좌, 비상연락처, 제출 서류에 담긴 정보(주민등록번호, 학력·경력·자격 등)<br>
+        <b>이용 목적</b>: 근로계약 체결, 급여 지급, 4대보험 취득신고·원천징수 등 인사·노무 관리<br>
+        <b>보유 기간</b>: 재직 기간 및 퇴직 후 관계 법령이 정한 기간. 입사가 취소되면 지체 없이 파기합니다.<br>
+        <b>동의 거부</b>: 동의하지 않으실 수 있으나, 이 경우 입사 절차를 진행하기 어렵습니다.
+      </div>
+      <label class="ck"><input type="checkbox" id="fOk"> 위 내용을 읽었고 개인정보 수집·이용에 동의합니다.</label>
+      <button class="btn" id="sGo" onclick="submitAll()">제출하기</button>
+      <div class="msg" id="sMsg"></div>
+      <div class="note" style="margin-top:10px" id="ct"></div>
+    </div>
+  </div>
+
+  <div class="card done hide" id="done">
+    <div class="big" id="dIc">🎉</div>
+    <h2 id="dH">제출이 끝났습니다</h2>
+    <div class="lead" id="dTx"></div>
+    <div class="note" style="margin-top:12px" id="dCt"></div>
+    <button class="btn" style="background:#fff;color:var(--main);border:1px solid var(--main)" onclick="back()">서류 더 올리기 / 고치기</button>
+  </div>
+</div>
+<input type="file" id="fp" accept="image/*,application/pdf" multiple class="hide" onchange="picked(this)">
+<div id="busyLayer"><div class="hg" style="font-size:28px">⏳</div><div id="busyTx">처리하고 있어요…</div></div>
+<script>
+var API = 'https://script.google.com/macros/s/AKfycbz81VJ4WP8VEDNNnXzB-f490DYBN82Bm-hbQp4QjTsq0cEpjBD648MVC6DPY_JQnN_7/exec';
+var Q = new URLSearchParams(location.search), TOK = (Q.get('t') || '').replace(/[^0-9a-f]/gi, ''), L4 = '', INFO = null, ST = null, CUR = '';
+function $(id) { return document.getElementById(id); }
+function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+function busy(on, tx) { $('busyTx').textContent = tx || '처리하고 있어요…'; $('busyLayer').style.display = on ? 'flex' : 'none'; }
+function call(fn, args, tx) {
+  busy(true, tx);
+  var tries = 0;
+  return new Promise(function (ok, bad) {
+    (function go() {
+      fetch(API, { method: 'POST', body: JSON.stringify({ fn: fn, args: args }), redirect: 'follow' })
+        .then(function (r) { return r.json(); })
+        .then(function (j) { busy(false); if (j.error) bad(new Error(j.error)); else ok(j.result); })
+        .catch(function () { if (++tries < 2) return setTimeout(go, 1500); busy(false); bad(new Error('연결이 원활하지 않습니다. 잠시 뒤 다시 시도해 주세요.')); });
+    })();
+  });
+}
+function showErr(t) { ['vCard', 'main', 'done'].forEach(function (i) { $(i).classList.add('hide'); }); $('err').classList.remove('hide'); $('errTx').textContent = t; }
+function verify() {
+  var l4 = $('l4').value.replace(/\D/g, ''), m = $('vMsg');
+  m.textContent = '';
+  if (l4.length !== 4) { m.textContent = '휴대폰 번호 뒤 4자리를 입력해 주세요.'; return; }
+  call('api_docCheck', [TOK, l4], '확인하고 있어요…').then(function (r) {
+    if (!r.ok) { m.textContent = r.msg; return; }
+    L4 = l4; ST = r;
+    $('vCard').classList.add('hide'); $('main').classList.remove('hide');
+    $('hi').textContent = r.fullName + '님, 입사를 환영합니다';
+    if (r.info) { $('infoDone').classList.remove('hide'); }
+    draw(); window.scrollTo(0, 0);
+  }).catch(function (e) { m.textContent = e.message; });
+}
+function draw() {
+  var need = 0, got = 0, h = '';
+  ST.items.forEach(function (it) {
+    var ok = it.n > 0, na = !ok && it.na;
+    if (it.kind !== '선택') { need++; if (ok || (it.kind === '해당자' && na)) got++; }
+    h += '<div class="item' + (ok ? ' ok' : na ? ' na' : '') + '"><div class="top"><span class="nm">' + esc(it.name) + '</span><span class="kd' + (it.kind === '선택' ? ' opt' : it.kind === '해당자' ? ' cond' : '') + '">' + (it.kind === '필수' ? '필수' : it.kind === '해당자' ? '해당자 필수' : '선택') + '</span></div>' +
+      (it.desc ? '<div class="ds">' + esc(it.desc) + '</div>' : '') +
+      '<div class="st" style="color:' + (ok ? 'var(--ok)' : na ? 'var(--sub)' : it.kind === '선택' ? 'var(--sub)' : 'var(--bad)') + '">' + (ok ? '✅ ' + it.n + '개 올림' + (it.at ? ' (' + esc(it.at) + ')' : '') : na ? '➖ 해당 없음' : it.kind === '선택' ? '선택 서류' : '아직 안 올렸어요') + '</div>' +
+      '<div class="acts"><button class="sbtn" onclick="pick(\'' + esc(it.key) + '\')">' + (ok ? '+ 더 올리기' : '📷 올리기') + '</button>' +
+      (ok ? '<button class="sbtn g" onclick="clearIt(\'' + esc(it.key) + '\',\'' + esc(it.name) + '\')">지우고 다시</button>' : '') +
+      (it.kind === '해당자' && !ok ? '<button class="sbtn n' + (na ? ' on' : '') + '" onclick="naIt(\'' + esc(it.key) + '\',' + (na ? 'false' : 'true') + ')">' + (na ? '해당 없음 취소' : '해당 없음') + '</button>' : '') + '</div></div>';
+  });
+  $('items').innerHTML = h;
+  $('pg').style.width = (need ? Math.round(got / need * 100) : 100) + '%';
+  $('pgTx').textContent = '필수 서류 ' + got + ' / ' + need + (ST.info ? ' · 입사 정보 입력됨' : '');
+}
+function pick(key) { CUR = key; $('fp').value = ''; $('fp').click(); }
+function picked(inp) {
+  var files = Array.prototype.slice.call(inp.files || []);
+  if (!files.length) return;
+  var i = 0;
+  (function next() {
+    if (i >= files.length) return refresh();
+    var f = files[i++];
+    prep(f).then(function (p) {
+      return call('api_docUpload', [TOK, L4, CUR, p.name, p.mime, p.b64], '올리는 중… (' + i + '/' + files.length + ')');
+    }).then(function (r) { if (!r.ok) { alert(r.msg); return refresh(); } next(); })
+      .catch(function (e) { alert(e.message); refresh(); });
+  })();
+}
+function refresh() { call('api_docCheck', [TOK, L4], '확인하고 있어요…').then(function (r) { if (r.ok) { ST = r; draw(); } }).catch(function () {}); }
+/* 사진은 긴 변 2200px JPEG로 줄여서 올림 (1.5MB 넘을 때), PDF는 그대로 (10MB까지) */
+function prep(f) {
+  return new Promise(function (ok, bad) {
+    var isImg = /^image\/(jpeg|png|webp)$/i.test(f.type);
+    if (!isImg && !/pdf|heic|heif/i.test(f.type + f.name)) return bad(new Error('사진(JPG·PNG) 또는 PDF 파일만 올릴 수 있어요.'));
+    var rd = new FileReader();
+    if (isImg && f.size > 1.5 * 1024 * 1024) {
+      rd.onload = function () {
+        var img = new Image();
+        img.onload = function () {
+          var s = Math.min(1, 2200 / Math.max(img.width, img.height)), c = document.createElement('canvas');
+          c.width = Math.round(img.width * s); c.height = Math.round(img.height * s);
+          c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+          var d = c.toDataURL('image/jpeg', 0.85);
+          ok({ name: f.name.replace(/\.[^.]+$/, '') + '.jpg', mime: 'image/jpeg', b64: d.split(',')[1] });
+        };
+        img.onerror = function () { bad(new Error('사진을 읽지 못했어요. 다른 사진으로 올려 주세요.')); };
+        img.src = rd.result;
+      };
+    } else {
+      if (f.size > 10 * 1024 * 1024) return bad(new Error('파일이 10MB를 넘어요. 사진으로 찍어 올려 주세요.'));
+      rd.onload = function () { ok({ name: f.name, mime: f.type || (/pdf$/i.test(f.name) ? 'application/pdf' : 'image/heic'), b64: String(rd.result).split(',')[1] }); };
+    }
+    rd.onerror = function () { bad(new Error('파일을 읽지 못했어요.')); };
+    rd.readAsDataURL(f);
+  });
+}
+function clearIt(key, name) { if (!confirm(name + '에 올린 파일을 모두 지우고 다시 올릴까요?')) return; call('api_docClear', [TOK, L4, key], '지우는 중…').then(function (r) { if (!r.ok) alert(r.msg); refresh(); }).catch(function (e) { alert(e.message); }); }
+function naIt(key, on) { call('api_docNa', [TOK, L4, key, on], '저장하는 중…').then(function (r) { if (!r.ok) alert(r.msg); refresh(); }).catch(function (e) { alert(e.message); }); }
+function submitAll() {
+  var m = $('sMsg'); m.className = 'msg err'; m.textContent = '';
+  var info = { addr: $('fAddr').value, email: $('fEmail').value, bank: $('fBank').value, acct: $('fAcct').value, holder: $('fHolder').value, emName: $('fEmName').value, emRel: $('fEmRel').value, emPhone: $('fEmPhone').value, note: $('fNote').value };
+  var empty = !info.addr.trim() && !info.bank.trim() && !info.acct.trim() && !info.holder.trim() && !info.emName.trim() && !info.emPhone.trim();
+  if (!(ST.info && empty) && (!info.addr.trim() || !info.bank.trim() || !info.acct.trim() || !info.holder.trim() || !info.emName.trim() || !info.emPhone.trim())) { m.textContent = '주소, 급여 계좌(은행·계좌번호·예금주), 비상연락처(이름·번호)를 모두 입력해 주세요.'; return; }
+  if (!$('fOk').checked) { m.textContent = '개인정보 수집·이용에 동의해 주셔야 제출할 수 있어요.'; return; }
+  var miss = ST.items.filter(function (it) { return it.kind !== '선택' && !(it.n > 0) && !(it.kind === '해당자' && it.na); }).map(function (it) { return it.name; });
+  if (miss.length && !confirm('아직 안 올린 서류가 있어요: ' + miss.join(', ') + '\n\n입사 정보만 먼저 제출할까요? (서류는 나중에 같은 링크에서 올릴 수 있어요)')) return;
+  $('sGo').disabled = true;
+  call('api_docSubmit', [TOK, L4, info, true], '제출하고 있어요…').then(function (r) {
+    $('sGo').disabled = false;
+    if (!r.ok) { m.textContent = r.msg; return; }
+    $('main').classList.add('hide'); $('done').classList.remove('hide');
+    $('dIc').textContent = r.done ? '🎉' : '📎';
+    $('dH').textContent = r.done ? '입사 서류 제출이 끝났습니다' : '입사 정보가 저장되었습니다';
+    $('dTx').textContent = r.msg;
+    $('dCt').textContent = INFO && INFO.contact ? '문의: ' + INFO.contact : '';
+    window.scrollTo(0, 0);
+  }).catch(function (e) { $('sGo').disabled = false; m.textContent = e.message; });
+}
+function back() { $('done').classList.add('hide'); $('main').classList.remove('hide'); refresh(); window.scrollTo(0, 0); }
+(function init() {
+  if (TOK.length < 12) { $('co').textContent = '입사 서류 제출'; showErr('링크 주소가 올바르지 않습니다. 안내 문자에 있는 링크를 다시 눌러 주세요.'); return; }
+  call('api_docInfo', [TOK], '불러오는 중…').then(function (r) {
+    INFO = r;
+    if (!r.ok) { $('co').textContent = '입사 서류 제출'; showErr(r.msg); return; }
+    $('co').textContent = r.company + (r.job ? ' · ' + r.job : '');
+    document.title = '입사 서류 제출 - ' + r.company;
+    if (!r.open) { showErr('지금은 온라인으로 서류를 받을 수 없습니다.' + (r.contact ? ' ' + r.contact + '로 연락해 주세요.' : ' 담당자에게 연락해 주세요.')); return; }
+    $('hi').textContent = r.name + '님, 입사를 환영합니다';
+    $('lead').innerHTML = '<b>' + esc(r.name) + '</b>님, ' + esc(r.company) + ' <b>' + esc(r.job) + '</b> 입사를 진심으로 환영합니다.<br>첫 출근 전에 아래에서 입사 서류를 올려 주세요. 휴대폰으로 5분이면 됩니다.';
+    $('meta').innerHTML = '<span>첫 출근일 ' + esc(r.start) + '</span><span>제출 기한 ' + esc(r.due) + '</span>';
+    $('ct').textContent = r.contact ? '궁금한 점은 ' + r.contact + '로 연락해 주세요. 제출한 정보는 인사·재무 담당자만 봅니다.' : '';
+    $('vCard').classList.remove('hide');
+  }).catch(function (e) { $('co').textContent = '입사 서류 제출'; showErr(e.message); });
+})();
+</script>
+</body>
+</html>
